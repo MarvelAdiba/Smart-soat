@@ -28,11 +28,28 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Find or extract Android project & Build APK
+        run: |
+          if [ ! -f "settings.gradle.kts" ]; then
+            ZIP=$(find . -maxdepth 2 -name "*github*.zip" -o -name "*android*.zip" | head -n 1)
+            if [ -n "$ZIP" ]; then
+              echo "ZIP topildi, ochilmoqda: $ZIP"
+              unzip -o "$ZIP" -d _project
+            fi
+          fi
+          PROJ_DIR=$(find . -name "settings.gradle.kts" -printf '%h\n' | head -n 1)
+          echo "Loyiha papkasi: $PROJ_DIR"
+          if [ -z "$PROJ_DIR" ]; then
+            echo "XATO: settings.gradle.kts topilmadi. Repozitoriyga smart_alarm_github_ready.zip ni yuklang."
+            ls -la
+            exit 1
+          fi
+          cd "$PROJ_DIR"
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/app-debug.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: SmartAlarmUZ-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app-debug.apk
