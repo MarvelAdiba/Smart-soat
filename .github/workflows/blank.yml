@@ -69,9 +69,7 @@
 },
 {
 "name": "Unpack",
-"run": "mkdir -p project && echo $C01$C02$C03C04C05C06C07C08C09C10C11C12C13C14C15C16C17C18C19C20C21C22C23C24C25C26C27C28C29C30C31C32$C33 | base64 -d | tar -xJ -C project && ls -la project"
-},
-{
+"run": "yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses"{
 "name": "Build",
 "run": "cd project && gradle assembleDebug --no-daemon && cp app/build/outputs/apk/debug/app-debug.apk $GITHUB_WORKSPACE/app-debug.apk"
 },
