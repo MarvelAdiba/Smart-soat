@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#1D0A12"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="22dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⏰"
+            android:textSize="54sp"
+            android:layout_marginTop="18dp" />
+
+        <TextView
+            android:id="@+id/tvRingTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="07:00"
+            android:textSize="52sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF" />
+
+        <TextView
+            android:id="@+id/tvRingLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Uygʻoning!"
+            android:textSize="18sp"
+            android:textColor="#FECACA"
+            android:layout_marginBottom="22dp" />
+
+        <!-- Math Mission -->
+        <LinearLayout
+            android:id="@+id/layoutMath"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#131A30"
+            android:padding="18dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvMathProgress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="1 / 2 misol"
+                android:textColor="#98A4C7"
+                android:gravity="center" />
+
+            <TextView
+                android:id="@+id/tvMathQuestion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="245 + 318 = ?"
+                android:textSize="34sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:gravity="center"
+                android:paddingVertical="14dp" />
+
+            <EditText
+                android:id="@+id/etMathAnswer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:hint="Javobni kiriting"
+                android:textSize="22sp"
+                android:gravity="center"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#98A4C7" />
+
+            <Button
+                android:id="@+id/btnCheckMath"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Javobni tekshirish"
+                android:backgroundTint="#10B981"
+                android:textColor="#052E16"
+                android:layout_marginTop="12dp" />
+
+            <TextView
+                android:id="@+id/tvMathFeedback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="#FCA5A5"
+                android:layout_marginTop="8dp" />
+        </LinearLayout>
+
+        <!-- Photo Mission -->
+        <LinearLayout
+            android:id="@+id/layoutPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#131A30"
+            android:padding="18dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvTargetObject"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Rasmga oling: Televizor"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#FCD34D"
+                android:gravity="center"
+                android:layout_marginBottom="12dp" />
+
+            <ImageView
+                android:id="@+id/ivPreview"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:scaleType="centerCrop"
+                android:background="#0B1020"
+                android:contentDescription="Olingan rasm" />
+
+            <Button
+                android:id="@+id/btnTakePhoto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="📷 Kamerani ochib rasmga olish"
+                android:backgroundTint="#F59E0B"
+                android:textColor="#0B1020"
+                android:layout_marginTop="12dp" />
+
+            <TextView
+                android:id="@+id/tvPhotoStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Budilnik oʻchishi uchun tanlangan narsani rasmga oling."
+                android:textColor="#98A4C7"
+                android:gravity="center"
+                android:layout_marginTop="10dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

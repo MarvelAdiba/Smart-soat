@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0B1020"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Aqlli Budilnik"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="#F3F6FF" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Oflayn • Rasm yoki 3 xonali misol"
+        android:textSize="13sp"
+        android:textColor="#98A4C7"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="16dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="14dp">
+
+        <Button
+            android:id="@+id/btnAddAlarm"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="＋ Budilnik qoʻshish"
+            android:textColor="#0B1020"
+            android:backgroundTint="#F59E0B"
+            android:layout_marginEnd="6dp" />
+
+        <Button
+            android:id="@+id/btnTestAlarm"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🔔 Sinov"
+            android:backgroundTint="#1E293B"
+            android:textColor="#F3F6FF" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Hali budilnik yoʻq. «Budilnik qoʻshish» tugmasini bosing."
+        android:textColor="#98A4C7"
+        android:gravity="center"
+        android:padding="28dp"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvAlarms"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>

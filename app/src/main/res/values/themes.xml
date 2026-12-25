@@ -1,0 +1,14 @@
+<resources>
+    <style name="Theme.SmartAlarmUZ" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#F59E0B</item>
+        <item name="colorSecondary">#6366F1</item>
+        <item name="android:statusBarColor">#0B1020</item>
+        <item name="android:navigationBarColor">#0B1020</item>
+        <item name="android:windowBackground">#0B1020</item>
+    </style>
+
+    <style name="Theme.SmartAlarmUZ.Ring" parent="Theme.SmartAlarmUZ">
+        <item name="android:statusBarColor">#2A0B12</item>
+        <item name="android:windowBackground">#140812</item>
+    </style>
+</resources>
