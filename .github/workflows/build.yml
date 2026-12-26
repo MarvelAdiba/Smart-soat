@@ -17,6 +17,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
+      - name: Rasm solishtirish modeli
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fsSL -o app/src/main/assets/embedder.tflite https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_large/float32/latest/mobilenet_v3_large.tflite
       - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
@@ -27,4 +31,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk SmartSoat.apk
-          gh release create "v1.1-${{ github.run_number }}" SmartSoat.apk --target "${{ github.sha }}" --title "Smart soat 1.1 (${{ github.run_number }})" --notes "Avtomatik yig'ilgan APK" --latest
+          gh release create "v1.2-${{ github.run_number }}" SmartSoat.apk --target "${{ github.sha }}" --title "Smart soat 1.2 (${{ github.run_number }})" --notes "Avtomatik yig'ilgan APK" --latest

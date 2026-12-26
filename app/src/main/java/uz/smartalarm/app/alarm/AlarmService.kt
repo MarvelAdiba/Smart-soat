@@ -45,7 +45,8 @@ class AlarmService : Service() {
             missionType: String,
             objectName: String,
             mathCount: Int,
-            customAudioPath: String
+            customAudioPath: String,
+            photoPath: String
         ) {
             context.getSharedPreferences(RING_PREFS, Context.MODE_PRIVATE)
                 .edit()
@@ -56,6 +57,7 @@ class AlarmService : Service() {
                 .putString("OBJECT_NAME", objectName)
                 .putInt("MATH_COUNT", mathCount)
                 .putString("CUSTOM_AUDIO_PATH", customAudioPath)
+                .putString("PHOTO_PATH", photoPath)
                 .apply()
         }
 
@@ -75,6 +77,7 @@ class AlarmService : Service() {
                 putExtra("OBJECT_NAME", sp.getString("OBJECT_NAME", "Televizor"))
                 putExtra("MATH_COUNT", sp.getInt("MATH_COUNT", 2))
                 putExtra("CUSTOM_AUDIO_PATH", sp.getString("CUSTOM_AUDIO_PATH", ""))
+                putExtra("PHOTO_PATH", sp.getString("PHOTO_PATH", ""))
             }
         }
     }
@@ -96,7 +99,8 @@ class AlarmService : Service() {
         val mathCount = intent?.getIntExtra("MATH_COUNT", sp.getInt("MATH_COUNT", 2)) ?: 2
         val customAudioPath = intent?.getStringExtra("CUSTOM_AUDIO_PATH") ?: sp.getString("CUSTOM_AUDIO_PATH", "") ?: ""
 
-        saveRingingState(this, timeStr, label, missionType, objectName, mathCount, customAudioPath)
+        val photoPath = intent?.getStringExtra("PHOTO_PATH") ?: sp.getString("PHOTO_PATH", "") ?: ""
+        saveRingingState(this, timeStr, label, missionType, objectName, mathCount, customAudioPath, photoPath)
         createNotificationChannel()
 
         val ringIntent = Intent(this, AlarmRingActivity::class.java).apply {
@@ -106,6 +110,7 @@ class AlarmService : Service() {
             putExtra("MISSION_TYPE", missionType)
             putExtra("OBJECT_NAME", objectName)
             putExtra("MATH_COUNT", mathCount)
+            putExtra("PHOTO_PATH", photoPath)
         }
 
         val fullScreenPi = PendingIntent.getActivity(
@@ -116,7 +121,7 @@ class AlarmService : Service() {
         )
 
         val bodyText = if (missionType == "photo") {
-            "Oʻchirish uchun «$objectName» ni rasmga oling"
+            "Oʻchirish uchun tanlangan narsani rasmga oling"
         } else {
             "Oʻchirish uchun $mathCount ta 3 xonali misolni yeching"
         }

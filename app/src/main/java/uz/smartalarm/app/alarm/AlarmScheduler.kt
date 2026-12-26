@@ -19,6 +19,7 @@ object AlarmScheduler {
             putExtra("OBJECT_NAME", alarm.objectName)
             putExtra("MATH_COUNT", alarm.mathCount)
             putExtra("CUSTOM_AUDIO_PATH", alarm.customAudioPath)
+            putExtra("PHOTO_PATH", alarm.photoPath)
         }
 
         val pi = PendingIntent.getBroadcast(

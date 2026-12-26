@@ -64,14 +64,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private val presetObjects = arrayOf(
-        "Televizor",
-        "Kitob",
-        "Krujka / Choynak",
-        "Deraza",
-        "Eshik",
-        "Telefon quvvatlagichi"
-    )
+    private var pendingPhotoPath = ""
+    private var currentIvRef: android.widget.ImageView? = null
+
+    private val refCameraLauncher = registerForActivityResult(
+        ActivityResultContracts.TakePicturePreview()
+    ) { bitmap: android.graphics.Bitmap? ->
+        if (bitmap != null) {
+            val file = File(filesDir, "ref_${System.currentTimeMillis()}.jpg")
+            file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, it) }
+            pendingPhotoPath = file.absolutePath
+            currentIvRef?.setImageBitmap(bitmap)
+            currentIvRef?.visibility = View.VISIBLE
+        }
+    }
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -189,7 +195,18 @@ class MainActivity : AppCompatActivity() {
         val etLabel = view.findViewById<EditText>(R.id.etLabel)
         val rgMission = view.findViewById<RadioGroup>(R.id.rgMission)
         val rbPhoto = view.findViewById<RadioButton>(R.id.rbPhoto)
-        val spObject = view.findViewById<Spinner>(R.id.spObject)
+        val layoutRef = view.findViewById<View>(R.id.layoutRef)
+        pendingPhotoPath = ""
+        currentIvRef = view.findViewById(R.id.ivRef)
+        view.findViewById<Button>(R.id.btnRefPhoto).setOnClickListener {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                refCameraLauncher.launch(null)
+            } else {
+                permissionLauncher.launch(arrayOf(Manifest.permission.CAMERA))
+            }
+        }
         val spMathCount = view.findViewById<Spinner>(R.id.spMathCount)
         val btnPickMp3 = view.findViewById<Button>(R.id.btnPickMp3)
         val tvSelectedMp3 = view.findViewById<TextView>(R.id.tvSelectedMp3)
@@ -198,7 +215,6 @@ class MainActivity : AppCompatActivity() {
         currentTvSelectedMp3 = tvSelectedMp3
         btnPickMp3.setOnClickListener { audioPickerLauncher.launch(arrayOf("audio/*")) }
 
-        spObject.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, presetObjects)
         spMathCount.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
@@ -208,43 +224,60 @@ class MainActivity : AppCompatActivity() {
 
         rgMission.setOnCheckedChangeListener { _, checkedId ->
             if (checkedId == R.id.rbPhoto) {
-                spObject.visibility = View.VISIBLE
+                layoutRef.visibility = View.VISIBLE
                 spMathCount.visibility = View.GONE
             } else {
-                spObject.visibility = View.GONE
+                layoutRef.visibility = View.GONE
                 spMathCount.visibility = View.VISIBLE
             }
         }
 
-        AlertDialog.Builder(this)
+        fun saveAlarm() {
+            val item = AlarmItem(
+                id = System.currentTimeMillis(),
+                hour = timePicker.hour,
+                minute = timePicker.minute,
+                label = etLabel.text.toString().trim().ifEmpty { "Budilnik" },
+                enabled = true,
+                missionType = if (rbPhoto.isChecked) "photo" else "math",
+                objectName = "",
+                mathCount = spMathCount.selectedItemPosition + 1,
+                customAudioPath = pendingAudioPath,
+                customAudioName = pendingAudioName,
+                photoPath = if (rbPhoto.isChecked) pendingPhotoPath else ""
+            )
+            alarms.add(item)
+            AlarmStorage.save(this, alarms)
+            AlarmScheduler.schedule(this, item)
+            refreshList()
+            Toast.makeText(this, "${item.formattedTime()} ga saqlandi", Toast.LENGTH_SHORT).show()
+        }
+
+        val dialog = AlertDialog.Builder(this)
             .setTitle("Yangi budilnik")
             .setView(view)
             .setNegativeButton("Bekor qilish", null)
-            .setPositiveButton("Saqlash") { _, _ ->
-                val item = AlarmItem(
-                    id = System.currentTimeMillis(),
-                    hour = timePicker.hour,
-                    minute = timePicker.minute,
-                    label = etLabel.text.toString().trim().ifEmpty { "Budilnik" },
-                    enabled = true,
-                    missionType = if (rbPhoto.isChecked) "photo" else "math",
-                    objectName = presetObjects[spObject.selectedItemPosition],
-                    mathCount = spMathCount.selectedItemPosition + 1,
-                    customAudioPath = pendingAudioPath,
-                    customAudioName = pendingAudioName
-                )
-                alarms.add(item)
-                AlarmStorage.save(this, alarms)
-                AlarmScheduler.schedule(this, item)
-                refreshList()
-                Toast.makeText(this, "${item.formattedTime()} ga saqlandi", Toast.LENGTH_SHORT).show()
+            .setPositiveButton("Saqlash", null)
+            .create()
+
+        // Rasm olinmagan boʻlsa oyna yopilmaydi
+        dialog.setOnShowListener {
+            val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            save.setOnClickListener {
+                if (rbPhoto.isChecked && pendingPhotoPath.isEmpty()) {
+                    Toast.makeText(this, "Avval narsani rasmga oling", Toast.LENGTH_SHORT).show()
+                } else {
+                    saveAlarm()
+                    dialog.dismiss()
+                }
             }
-            .show()
+        }
+        dialog.show()
     }
 
     private fun testFirstAlarm() {
         val sample = alarms.firstOrNull { it.enabled } ?: alarms.firstOrNull()
-            ?: AlarmItem(999L, 7, 0, "Sinov budilnigi", true, "photo", "Televizor", 2)
+            ?: AlarmItem(999L, 7, 0, "Sinov budilnigi", true, "math", "", 2)
         val i = Intent(this, AlarmService::class.java).apply {
             putExtra("ALARM_TIME", sample.formattedTime())
             putExtra("ALARM_LABEL", sample.label)
@@ -252,6 +285,7 @@ class MainActivity : AppCompatActivity() {
             putExtra("OBJECT_NAME", sample.objectName)
             putExtra("MATH_COUNT", sample.mathCount)
             putExtra("CUSTOM_AUDIO_PATH", sample.customAudioPath)
+            putExtra("PHOTO_PATH", sample.photoPath)
         }
         ContextCompat.startForegroundService(this, i)
     }
@@ -281,7 +315,7 @@ class AlarmAdapter(
         holder.tvTime.text = item.formattedTime()
         holder.tvLabel.text = item.label
         val missionStr = if (item.missionType == "photo") {
-            "📷 Rasm: ${item.objectName}"
+            if (item.photoPath.isNotEmpty()) "📷 Rasm orqali" else "📷 Rasm yoʻq: matematika beriladi"
         } else {
             "🧮 ${item.mathCount} ta 3 xonali misol"
         }

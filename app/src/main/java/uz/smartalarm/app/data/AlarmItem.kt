@@ -10,7 +10,8 @@ data class AlarmItem(
     val objectName: String,
     val mathCount: Int,
     val customAudioPath: String = "",
-    val customAudioName: String = ""
+    val customAudioName: String = "",
+    val photoPath: String = ""
 ) {
     fun formattedTime(): String = String.format("%02d:%02d", hour, minute)
 }

@@ -48,11 +48,29 @@
                 android:textColor="#F3F6FF" />
         </RadioGroup>
 
-        <Spinner
-            android:id="@+id/spObject"
+        <LinearLayout
+            android:id="@+id/layoutRef"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
+            android:orientation="vertical"
+            android:layout_marginTop="8dp">
+
+            <Button
+                android:id="@+id/btnRefPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="📷 Narsani rasmga oling"
+                android:backgroundTint="#F59E0B"
+                android:textColor="#0B1020" />
+
+            <ImageView
+                android:id="@+id/ivRef"
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                android:contentDescription="Namuna rasm" />
+        </LinearLayout>
 
         <Spinner
             android:id="@+id/spMathCount"

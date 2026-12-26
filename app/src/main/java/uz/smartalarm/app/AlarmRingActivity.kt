@@ -16,9 +16,6 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.label.ImageLabeling
-import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
 import uz.smartalarm.app.alarm.AlarmService
 import kotlin.random.Random
 
@@ -32,6 +29,7 @@ class AlarmRingActivity : AppCompatActivity() {
     private var currentSum = 0
     private var cameraOpen = false
     private var failedPhotos = 0
+    private var referencePath = ""
 
     private lateinit var ivPreview: ImageView
     private lateinit var tvPhotoStatus: TextView
@@ -63,11 +61,12 @@ class AlarmRingActivity : AppCompatActivity() {
         missionType = intent.getStringExtra("MISSION_TYPE") ?: "photo"
         targetObjectName = intent.getStringExtra("OBJECT_NAME") ?: "Televizor"
         mathTotal = intent.getIntExtra("MATH_COUNT", 2)
+        referencePath = intent.getStringExtra("PHOTO_PATH") ?: ""
 
         findViewById<TextView>(R.id.tvRingTime).text = timeStr
         findViewById<TextView>(R.id.tvRingLabel).text = label
 
-        if (missionType == "math") {
+        if (missionType == "math" || !java.io.File(referencePath).exists()) {
             setupMathMission()
         } else {
             setupPhotoMission()
@@ -135,7 +134,8 @@ class AlarmRingActivity : AppCompatActivity() {
         ivPreview = findViewById(R.id.ivPreview)
         tvPhotoStatus = findViewById(R.id.tvPhotoStatus)
 
-        findViewById<TextView>(R.id.tvTargetObject).text = "Rasmga oling: $targetObjectName"
+        findViewById<TextView>(R.id.tvTargetObject).text = "Shu narsani rasmga oling"
+        ivPreview.setImageBitmap(android.graphics.BitmapFactory.decodeFile(referencePath))
         findViewById<Button>(R.id.btnTakePhoto).setOnClickListener {
             if (checkSelfPermission(android.Manifest.permission.CAMERA) !=
                 android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -155,48 +155,32 @@ class AlarmRingActivity : AppCompatActivity() {
 
     private fun analyzePhotoOffline(bitmap: Bitmap) {
         tvPhotoStatus.text = "Oflayn tekshirilmoqda..."
-        val keywords = mapKeywordsFor(targetObjectName)
-        val image = InputImage.fromBitmap(bitmap, 0)
-        val labeler = ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS)
-
-        labeler.process(image)
-            .addOnSuccessListener { labels ->
-                val matched = labels.any { lbl ->
-                    val text = lbl.text.lowercase()
-                    lbl.confidence >= 0.45f && keywords.any { kw -> text.contains(kw) }
-                }
-                if (matched) {
-                    tvPhotoStatus.text = "✓ «$targetObjectName» topildi! Budilnik oʻchirilmoqda..."
-                    stopAlarmAndFinish()
-                } else {
-                    val foundNames = labels.take(3).joinToString(", ") { it.text }
-                    photoFailed("Topilmadi ($foundNames). Qayta rasmga oling.")
+        Thread {
+            val score = try {
+                PhotoMatcher.similarity(this, referencePath, bitmap)
+            } catch (_: Throwable) {
+                null
+            }
+            runOnUiThread {
+                when {
+                    score == null -> photoFailed("Rasmni tekshirib boʻlmadi. Qayta urinib koʻring.")
+                    score >= PhotoMatcher.THRESHOLD -> stopAlarmAndFinish()
+                    else -> photoFailed(
+                        "Mos kelmadi (${(score * 100).toInt()}%). Oʻsha narsani oʻsha tomondan oling."
+                    )
                 }
             }
-            .addOnFailureListener {
-                photoFailed("Rasmni tekshirib boʻlmadi. Qayta urinib koʻring.")
-            }
+        }.start()
     }
 
-    // 3 marta topilmasa, chetlab oʻtish emas, matematika vazifasi beriladi
+    // Telefon oʻchirib boʻlmas holga tushmasligi uchun: 5 marta mos kelmasa, 3 ta misol
     private fun photoFailed(message: String) {
         failedPhotos++
-        if (failedPhotos >= 3) {
+        if (failedPhotos >= 5) {
+            mathTotal = 3
             setupMathMission()
         } else {
             tvPhotoStatus.text = message
-        }
-    }
-
-    private fun mapKeywordsFor(uzName: String): List<String> {
-        val lower = uzName.lowercase()
-        return when {
-            lower.contains("телевизор") || lower.contains("televizor") -> listOf("television", "tv", "monitor", "screen", "electronics")
-            lower.contains("китоб") || lower.contains("kitob") -> listOf("book", "paper", "publication", "text")
-            lower.contains("кружка") || lower.contains("чойнак") || lower.contains("krujka") || lower.contains("choynak") -> listOf("cup", "mug", "coffee", "tea", "tableware", "kettle")
-            lower.contains("дераза") || lower.contains("deraza") -> listOf("window", "curtain", "glass", "room")
-            lower.contains("эшик") || lower.contains("eshik") -> listOf("door", "wood", "cabinet", "home")
-            else -> listOf("cable", "charger", "phone", "electronics", "gadget")
         }
     }
 
